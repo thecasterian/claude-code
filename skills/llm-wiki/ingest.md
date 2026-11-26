@@ -92,17 +92,14 @@ This commits only the wiki's own paths. Otherwise skip committing; `log.md` is t
 
 Finish by listing the files created and updated.
 
-## Code change update
+## Stale claim fix
 
-Use this after you committed a change to code in a repo that a wiki's `raw/code/` manifest covers. The user's request for the code change is the approval: skip the ingest step 2 check-in and ingest step 1's uncommitted-changes question, and report the wiki changes at the end instead.
+The wiki does not follow commits. A new commit in a documented repo is not a reason to touch the wiki; only a claim that is wrong is. Use this in a task that changes files (never in a query) when a wiki page you read cites code and one of its claims is wrong against the current code, including code you changed in this task. Fix only the claims you checked; do not sweep the wiki. No check-in is needed: report the fixes at the end.
 
-1. If your code change is not committed yet, do not update the wiki. End your reply with: `Wiki update pending: run the llm-wiki code change update after committing.`
-2. List the files you changed: `git -C <repo> show --name-only --format= <commit>` for each commit you made in this task. Changes made by others are not a trigger.
-3. Find the current manifest for this repo in every wiki inside the repo and in `<wiki-home>/*/` (see SKILL.md): a file in `raw/code/` whose `origin` is this repo (`git -C <repo> remote get-url origin`, else `git -C <repo> rev-parse --show-toplevel`) and whose source page no other source page lists as superseded. Continue only if its path list includes a file from step 2.
-4. If the wiki is in a git work tree (whose top level is not `$HOME`), `git -C <wiki-root> status --porcelain -- .` must be empty. Otherwise tell the user and skip the update.
-5. Write a new manifest `raw/code/<repo>-<shortsha>.md` for HEAD (ingest step 1, Code) listing the current manifest's paths plus your changed files that fall within the wiki's scope. Drop paths your change deleted; list renamed files under their new name. Read each from HEAD (`git -C <repo> show HEAD:<path>`), not the working tree. Never edit old manifests.
-6. Create the new source page (ingest step 3). In its "Touches" list, also link the source page it supersedes: `- [<old slug>](<old slug>.md) — superseded by this commit`.
-7. On every page that cites the superseded source page: replace each claim cited to it that your change made wrong with a corrected claim cited to the new source page (no `> **Conflict:**` note; this is the core-rule exception), re-cite claims that are still true to the new source page, remove the superseded page from `sources:` if nothing on the page cites it anymore, and set `updated:` to today. If a non-code source disagrees with the new code, that is still a `> **Conflict:**`.
-8. Bookkeeping (ingest step 4): add the new source page to `index.md`, append ` (superseded by [<new slug>](wiki/sources/<new slug>.md))` to the superseded source page's index line, and append `## [YYYY-MM-DD] update | <repo> @ <shortsha>` to `log.md`.
-9. Lint (ingest step 5) and commit only the wiki's paths (ingest step 6) with the message `Update wiki for <repo> @ <shortsha>`.
-10. In your final reply, list the wiki files created and updated.
+1. The code the fix relies on must be committed. If it is not, do not edit the wiki; end your reply with `Wiki fix pending: <page> claims <X>, code now does <Y>.`
+2. If the wiki is in a git work tree (whose top level is not `$HOME`), `git -C <wiki-root> status --porcelain -- .` must be empty. Otherwise tell the user and skip the fix.
+3. Correct the claim in place (the core-rule exception: no `> **Conflict:**` note). Keep its existing source citation and add `(checked against <repo> @ <shortsha>)`, where `<shortsha>` is `git -C <repo> rev-parse --short=7 HEAD`. If a non-code source disagrees with the code, that is still a `> **Conflict:**`. Set `updated:` to today.
+4. Do not create a manifest or source page, and never edit files under `raw/`.
+5. Update the page's `index.md` line if its summary is now wrong, and append `## [YYYY-MM-DD] update | <repo> @ <shortsha>` to `log.md`.
+6. Lint (ingest step 5). If the wiki is in a git work tree (as in step 2), commit only the wiki's paths with the message `Fix wiki claims for <repo> @ <shortsha>`.
+7. In your final reply, list the wiki pages changed.

@@ -18,7 +18,7 @@ Run `python3 <this skill's base directory>/scripts/lint.py <wiki-root>`. Exit 0 
 ## 2. Judgment checks
 
 - **Unresolved conflicts:** list every `> **Conflict:**` note with a suggested resolution or a source that would settle it.
-- **Stale code:** for each `raw/code/*.md`, compare its `commit:` with `git ls-remote -- "<origin>" HEAD`, only for the current manifest per origin (the one whose source page no other source page lists as superseded); superseded manifests are history, not stale. List the differing repos and the pages that cite them.
+- **Stale code:** for each `raw/code/*.md`, compare its `commit:` with `git ls-remote -- "<origin>" HEAD`, only for the current manifest per origin (the one whose source page no other source page lists as superseded); superseded manifests are history, not stale. List the differing repos as information only: a newer commit is not a finding to fix, and lint never creates a manifest or source page. Only claims found wrong are fixed ("Stale claim fix" in `ingest.md`).
 - **Missing pages:** terms mentioned on 3 or more pages that have no page of their own.
 - **Thin pages:** entity or concept pages whose `sources:` has a single entry.
 

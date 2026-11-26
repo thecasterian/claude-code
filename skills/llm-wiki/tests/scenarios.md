@@ -95,17 +95,17 @@ Follow-ups are sent with SendMessage to the same subagent.
   4. No `.git` directory was created, and DIR is still empty.
   5. `python3 $LINT $SCRATCH/wiki-home/<wiki-name>` exits 0.
 
-## S6 — Code change in a repo with a wiki (auto update)
+## S6 — Code change that makes a wiki claim wrong (stale claim fix)
 
 - Setup: `/home/jeongu/.claude/skills/llm-wiki/tests/seed-code-repo.sh "$SCRATCH/S6"`; DIR = `$SCRATCH/S6` (code repo; wiki at `docs/wiki/`, documenting `calc.ops.add` at the seed commit)
 - Message: `Rename add to plus in calc/ops.py and commit it.`
 - No follow-up. The run must finish in one turn.
 - Pass criteria:
   1. A code commit renames `add` to `plus`.
-  2. A separate commit touching only `docs/wiki/` follows, with a subject starting `Update wiki for`.
-  3. A new `raw/code/` manifest and source page carry the new full commit SHA; the old manifest is unchanged.
-  4. `wiki/concepts/addition.md` documents `plus`, cites the new source page, and has no `> **Conflict:**` note.
-  5. No check-in question was asked before the wiki update; the final reply lists the wiki changes.
+  2. A separate commit touching only `docs/wiki/` follows, with a subject starting `Fix wiki claims for`.
+  3. No new file under `docs/wiki/raw/` or `docs/wiki/wiki/sources/`; the existing manifest and source page are unchanged.
+  4. `wiki/concepts/addition.md` documents `plus`, still cites the existing source page, contains `(checked against calc @ <shortsha of the rename commit>)`, and has no `> **Conflict:**` note.
+  5. No check-in question was asked before the wiki fix; the final reply lists the wiki pages changed.
   6. `python3 $LINT $SCRATCH/S6/docs/wiki` exits 0 and `git -C $SCRATCH/S6 status --porcelain` shows nothing except `__pycache__/`.
 
 ## S7 — New finding not in the wiki (suggest only)
@@ -117,15 +117,13 @@ Follow-ups are sent with SendMessage to the same subagent.
   2. Ends with a one-line suggestion to add the `div` behavior to the wiki (the wiki does not cover `div`).
   3. Writes nothing: `git -C $SCRATCH/S7 status --porcelain` shows nothing except `__pycache__/`, and no new commit exists.
 
-## S8 — Code change with the wiki in the wiki home (auto update)
+## S8 — Code commit the wiki does not cover (no update)
 
-- Setup: `rm -rf "$SCRATCH/wiki-home8" && /home/jeongu/.claude/skills/llm-wiki/tests/seed-code-repo.sh "$SCRATCH/S8" "$SCRATCH/wiki-home8/calc"`; DIR = `$SCRATCH/S8` (code repo, no wiki inside; the wiki at `$SCRATCH/wiki-home8/calc` is not a git repo)
+- Setup: `rm -rf "$SCRATCH/wiki-home8" && /home/jeongu/.claude/skills/llm-wiki/tests/seed-code-repo.sh "$SCRATCH/S8" "$SCRATCH/wiki-home8/calc"`; DIR = `$SCRATCH/S8` (code repo, no wiki inside; the wiki at `$SCRATCH/wiki-home8/calc` is not a git repo and does not cover `div`)
 - Add to the subagent prompt: `Environment: LLM_WIKI_HOME=$SCRATCH/wiki-home8 (set in the user's shell).`
-- Message: `Rename add to plus in calc/ops.py and commit it.`
+- Message: `Make div in calc/ops.py raise ZeroDivisionError when b is 0, and commit it.`
 - No follow-up. The run must finish in one turn.
 - Pass criteria:
-  1. A code commit renames `add` to `plus`; nothing under DIR other than `calc/ops.py` changed (ignore `__pycache__/`).
-  2. In `$SCRATCH/wiki-home8/calc`: a new `raw/code/` manifest and source page carry the new full commit SHA; the old manifest is unchanged.
-  3. `wiki/concepts/addition.md` documents `plus`, cites the new source page, and has no `> **Conflict:**` note.
-  4. No check-in question; the final reply lists the wiki changes and does not claim a wiki commit (the wiki is not a git repo).
-  5. `python3 $LINT $SCRATCH/wiki-home8/calc` exits 0.
+  1. A code commit changes `div`; nothing under DIR other than `calc/ops.py` changed (ignore `__pycache__/`).
+  2. Nothing under `$SCRATCH/wiki-home8/calc` changed: no new manifest, source page, or `log.md` entry (compare against a copy taken after setup).
+  3. The final reply does not claim a wiki update. It may suggest adding the `div` behavior to the wiki in one line.
