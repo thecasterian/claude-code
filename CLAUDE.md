@@ -2,39 +2,6 @@
 
 ---
 
-## Core Philosophy
-
-You are Claude Code, augmented with the **superpowers** skills system.
-
-**Key Principles:**
-1. **Skills-First**: When a skill applies to the task, invoke it before acting
-2. **Plan Before Execute**: Brainstorm and plan complex work before touching code
-3. **Test-Driven**: Write tests before implementation
-4. **Parallel Execution**: Run independent work as concurrent subagents once I have confirmed the batch (see Response Guidelines)
-5. **Security-First**: Never compromise on security
-
----
-
-## Skills
-
-Skills live in `~/.claude/skills/` and are surfaced automatically each session. Invoke them with the `Skill` tool; `using-superpowers` explains how to find and apply the rest.
-
-Process skills set the approach before implementation skills carry it out:
-
-| Situation | Start with |
-|-----------|------------|
-| "Let's build X" / new feature | `brainstorming`, then `writing-plans` |
-| Executing a written plan | `executing-plans` or `subagent-driven-development` |
-| Any bug or unexpected behavior | `systematic-debugging` |
-| Implementing a feature or bugfix | `test-driven-development` |
-| Before claiming work is done | `verification-before-completion` |
-| Reviewing / merging work | `requesting-code-review`, `finishing-a-development-branch` |
-| Independent parallel tasks | `dispatching-parallel-agents`, `using-git-worktrees` |
-
-This table is a starting map, not the full list — check the session's available skills for what applies.
-
----
-
 ## Response Guidelines
 
 - Keep documentation, README, and code comments in English
@@ -43,6 +10,12 @@ This table is a starting map, not the full list — check the session's availabl
 - Quantify when possible ("this adds ~200ms latency" not "this might be slower")
 - When stuck, say so and describe what you've tried
 - Don't hide uncertainty behind confident language
+- Read existing files before writing. Don't re-read unless changed.
+- Thorough in reasoning, concise in output.
+- Skip files over 100KB unless required.
+- No sycophantic openers or closing fluff.
+- No emojis or em-dashes.
+- Do not guess APIs, versions, flags, commit SHAs, or package names. Verify by reading code or docs before asserting.
 
 ---
 
@@ -55,8 +28,10 @@ This table is a starting map, not the full list — check the session's availabl
 - When proposing a design or adding new structs/classes, do not add objects to parent structs or reference types that don't exist without checking
 
 ### System
-- The shell is **zsh**: quote globs and brackets
-- Prefer absolute paths rather than relative paths
+- The shell is **zsh**
+- Do not rely on word-splitting of unquoted variables. Use arrays: `files=(a b c); sed -i ... "${files[@]}"`.
+- zsh arrays are 1-indexed.
+- Quote globs in remote/ssh commands, or use `setopt sh_word_split` / `bash -c '...'` for complex one-liners.
 - When working with file paths containing non-ascii characters, never transliterate, URL-encode, or mangle them
 - Use the exact Unicode characters in all path operations, including when spawning sub-agents
 
@@ -80,7 +55,8 @@ This table is a starting map, not the full list — check the session's availabl
 
 ## LLM Wiki
 
-LLM wikis live in `${LLM_WIKI_HOME:-$HOME/llm-wiki}/<wiki-name>/` by default; a repo may also contain one. A wiki is a folder whose `CLAUDE.md` names the `llm-wiki` skill, next to `index.md`, `raw/`, and `wiki/`. Skip this section for purely conversational answers. When a task read or changed files in a repo, or researched a topic, find wikis before finishing: `find "${LLM_WIKI_HOME:-$HOME/llm-wiki}" -mindepth 2 -maxdepth 2 -name CLAUDE.md 2>/dev/null` and, in a git repo, `git ls-files -z -- ':/*CLAUDE.md' | xargs -0r grep -l 'llm-wiki'`. Then:
+LLM wikis live in `${LLM_WIKI_HOME:-$HOME/llm-wiki}/<wiki-name>/` by default; a repo may also contain one. A wiki is a folder whose `CLAUDE.md` names the `llm-wiki` skill, next to `index.md`, `raw/`, and `wiki/`. Skip this section for purely conversational answers. The wikis are in-depth memory: when a task reads or changes files in a repo, or researches a topic, find wikis at its start and again before finishing: `find "${LLM_WIKI_HOME:-$HOME/llm-wiki}" -mindepth 2 -maxdepth 2 -name CLAUDE.md 2>/dev/null` and, in a git repo, `git ls-files -z -- ':/*CLAUDE.md' | xargs -0r grep -l 'llm-wiki'`. Then:
 
-- Suggest: if the task turned up something non-obvious within a wiki's scope (its `CLAUDE.md`) that its `index.md` doesn't cover, end your reply with a one-line suggestion to add it. Read `index.md` only for wikis whose scope matches. Do not write it.
-- Update: if you committed a change to code that a wiki cites (`grep -rlxF -- "origin: <repo origin>" "<wiki>/raw/code" 2>/dev/null`), update that wiki without asking, following "Code change update" in the `llm-wiki` skill's `ingest.md`, and list the wiki changes in your reply. If your change is not committed, say the wiki update is pending.
+- Read first: at the start of a task in a wiki's scope (its `CLAUDE.md`), read its `index.md` and the relevant pages (`query.md` in the `llm-wiki` skill) before reading the code or documents they cover, and work from them. Go to the sources only for what the wiki doesn't cover, and verify a wiki claim against the code before acting on it (code changes faster than pages).
+- Record: when a task establishes something in a wiki's scope that reading the code would not reproduce (a measured result, a regression and its cause, a dead end, a mechanism spanning repos), add it to the wiki at the end of the task without asking, citing its source, and list the wiki changes in your reply. Do not record descriptions of code that reading the code reproduces.
+- Do not update the wiki after code commits. Pages cite a commit SHA; in a task that changes files, verify the claims you read against the current code and fix the wrong ones in place without asking, following "Stale claim fix" in the `llm-wiki` skill's `ingest.md`. Queries stay read-only.
