@@ -1,11 +1,9 @@
 ## Plugins
 
 - `learning-output-style`
-- `clarify`
 ```bash
 # Install
 /plugin marketplace add team-attention/plugins-for-claude-natives
-/plugin install clarify
 ```
 - `clangd-lsp` — C/C++ language server providing code intelligence, diagnostics, and formatting
 ```bash
