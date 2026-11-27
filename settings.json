@@ -44,7 +44,8 @@
       "Bash(gh pr create *)",
       "Bash(gh pr edit *)",
       "Bash(pip install *)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "hooks": {
     "SessionStart": [
