@@ -11,6 +11,18 @@ if [[ -z "$FILE_PATH" || "$FILE_PATH" == "null" ]]; then
     exit 0
 fi
 
+# Skip files under these directories
+SKIP_DIRS=(
+    /netshare/home/jeongu.kim/mera
+    /netshare/home/jeongu.kim/mera-sub
+    /netshare/home/jeongu.kim/mera-alt
+)
+for skip in "${SKIP_DIRS[@]}"; do
+    if [[ "$FILE_PATH" == "$skip"/* ]]; then
+        exit 0
+    fi
+done
+
 # Check if C/C++ file
 case "$FILE_PATH" in
     *.c|*.h|*.cpp|*.cc|*.cxx|*.hpp|*.hxx|*.C|*.H)
