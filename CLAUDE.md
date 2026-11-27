@@ -11,7 +11,6 @@
 - When stuck, say so and describe what you've tried
 - Don't hide uncertainty behind confident language
 - Read existing files before writing. Don't re-read unless changed.
-- Thorough in reasoning, concise in output.
 - Skip files over 100KB unless required.
 - No sycophantic openers or closing fluff.
 - No emojis or em-dashes.
@@ -22,9 +21,7 @@
 ## Personal Preferences
 
 ### Making Changes
-- Before writing any code, outline your plan and wait for the user's approval
 - When implementing new APIs or constructors, always update existing test files to use them unless the user says otherwise
-- When the user interrupts or redirects, stop immediately and follow the new direction
 - When proposing a design or adding new structs/classes, do not add objects to parent structs or reference types that don't exist without checking
 
 ### System
