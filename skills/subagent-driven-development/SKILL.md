@@ -100,8 +100,8 @@ digraph process {
 
 ## Setup
 
-Ensure the work happens in an isolated workspace: use
-using-git-worktrees to create one or verify the existing one.
+Ensure the work happens in an isolated workspace: create one
+with `git worktree add` or verify the existing one.
 Never start implementation on a main/master branch without your human
 partner's explicit consent.
 
