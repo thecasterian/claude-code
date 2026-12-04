@@ -38,52 +38,21 @@ generate_bar_graph() {
     echo "$bar"
 }
 
-# Fetch 5-hour rolling window utilization (cached for 30s)
-USAGE_CACHE="/tmp/claude-statusline-usage-cache"
-CACHE_MAX_AGE=30
-
-# Refresh the cached usage API response if older than CACHE_MAX_AGE
-refresh_usage_cache() {
-    local cache_stale=1
-    if [ -f "$USAGE_CACHE" ]; then
-        local cache_age=$(( $(date +%s) - $(stat -c %Y "$USAGE_CACHE" 2>/dev/null || echo 0) ))
-        [ "$cache_age" -le "$CACHE_MAX_AGE" ] && cache_stale=0
-    fi
-
-    if [ "$cache_stale" -eq 1 ]; then
-        local token
-        token=$(jq -r '.claudeAiOauth.accessToken' ~/.claude/.credentials.json 2>/dev/null)
-        if [ -n "$token" ] && [ "$token" != "null" ]; then
-            local resp
-            resp=$(curl -s --max-time 3 -X GET \
-                "https://api.anthropic.com/api/oauth/usage" \
-                -H "Authorization: Bearer $token" \
-                -H "Accept: application/json" \
-                -H "anthropic-beta: oauth-2025-04-20" 2>/dev/null)
-            if [ -n "$resp" ]; then
-                echo "$resp" > "$USAGE_CACHE"
-            fi
-        fi
-    fi
-
-}
-
-# Read a window's utilization (e.g. five_hour, seven_day) from the cache
+# Read a rate limit window's used percentage (e.g. five_hour, seven_day)
 get_utilization() {
-    [ -f "$USAGE_CACHE" ] && jq -r ".$1.utilization // empty" "$USAGE_CACHE" 2>/dev/null
+    echo "$input" | jq -r ".rate_limits.$1.used_percentage // empty"
 }
 
-# Read a window's reset time (ISO 8601) from the cache
+# Read a rate limit window's reset time (Unix epoch seconds)
 get_resets_at() {
-    [ -f "$USAGE_CACHE" ] && jq -r ".$1.resets_at // empty" "$USAGE_CACHE" 2>/dev/null
+    echo "$input" | jq -r ".rate_limits.$1.resets_at // empty"
 }
 
-# Format an ISO 8601 reset time in local time: <iso> <date format>
+# Format an epoch reset time in local time: <epoch> <date format>
 format_reset() {
-    [ -n "$1" ] && [ "$1" != "null" ] && LC_TIME=C date -d "$1" +"$2" 2>/dev/null
+    [ -n "$1" ] && [ "$1" != "null" ] && LC_TIME=C date -d "@$1" +"$2" 2>/dev/null
 }
 
-refresh_usage_cache
 five_hour_pct=$(get_utilization five_hour)
 seven_day_pct=$(get_utilization seven_day)
 five_hour_reset=$(format_reset "$(get_resets_at five_hour)" '%H:%M')
