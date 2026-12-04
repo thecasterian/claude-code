@@ -3,6 +3,10 @@
 # Read JSON input from stdin
 input=$(cat)
 
+# Extract model and reasoning effort
+model_name=$(echo "$input" | jq -r '.model.display_name // empty')
+effort_level=$(echo "$input" | jq -r '.effort.level // empty')
+
 # Extract workspace info
 current_dir=$(echo "$input" | jq -r '.workspace.current_dir // empty')
 dir_name="${current_dir##*/}"
@@ -104,6 +108,13 @@ if [ -n "$dir_name" ]; then
     path_part="$dir_name"
     [ -n "$branch" ] && path_part="$path_part ($branch)"
     status_parts+=("$path_part")
+fi
+
+# Model and effort, e.g. "Opus 5.5 (medium)"
+if [ -n "$model_name" ]; then
+    model_part="$model_name"
+    [ -n "$effort_level" ] && model_part="$model_part ($effort_level)"
+    status_parts+=("$model_part")
 fi
 
 # Context window bar (handle null/empty at session start)
